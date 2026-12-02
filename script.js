@@ -53,7 +53,7 @@ MoveElements function
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 let grid = [];
-let gridSize = 5;
+let gridSize = 6;
 let selectedElement = [];
 let matchArray = [];
 let fillArray = [];
@@ -66,7 +66,8 @@ let gameInit = false;
 let score = document.getElementById("score");
 let validCheck = true;
 let scoreCount = 0;
-let dy = 1;
+let dy = 7;
+let moveIndex = 0;
 canvas.width = gridSize * (elementWidth + padding) + outerPadding * 2;
 canvas.height = gridSize * (elementWidth + padding) + outerPadding * 2;
 
@@ -121,11 +122,9 @@ function checkCollision() {
 
 function toggleSelected(x, y, width, height, rectColor, boolean) {
     if (boolean) {
-        ctx.beginPath();
         ctx.strokeStyle = "black";
         ctx.lineWidth = 3;
         ctx.strokeRect(x, y, width, height);
-        ctx.closePath();
     } 
     else {
         ctx.clearRect(x - 2, y - 2, elementWidth + 4, elementWidth + 4);
@@ -141,52 +140,101 @@ let dx = 5;
 let speed = 0.05; */
 
 
- function animateImg() {
-    ctx.clearRect(0, 0 ,canvas.width, canvas.height);
-   ctx.beginPath();
-   ctx.arc(x,y,30,0,Math.PI * 2);
-   ctx.fillStyle = "orange";
-   ctx.fill();
-   ctx.closePath(); 
+/* const objects = [
+  { x: 0, y: 50, speed: 2, color: "red" },
+  { x: 0, y: 100, speed: 4, color: "blue" },
+  { x: 0, y: 150, speed: 1, color: "green" }
+];
+    let index = 0;
 
-    //img.onload = () => {
-    //ctx.drawImage(img, x, y, 100, 150);
-    //}
-    //Update position
-     if (y < 300) {
-    y += dy;
-    } 
-
-   // y = Math.min(100, dy);
-
-    //bouncing
-     if (x + 30 >= canvas.width || x - 30 <= 0) {
-    dx = -dx;
-    }
-    if (y + 30 >= canvas.height || y - 30 <= 0) {
-    dy = -dy;
-    } 
-     requestAnimationFrame(animateImg);
-
+ function animate() {
+    let object = objects[index];
   
-    } 
-    let moveY = 10;
+    // Update position
+    ctx.clearRect(object.x, object.y, 30, 30);
+    object.x = Math.min(canvas.width - 70, object.x + object.speed);
 
-function moveElement() {
+    // Draw object
+    ctx.fillStyle = object.color;
+    ctx.fillRect(object.x, object.y, 30, 30);
+    if(object.x === canvas.width - 70)
+         {
+            index += 1;
+         }
+    
+  ;
 
-        ctx.clearRect(x - 2, moveY - 2, width + 4, height + 4);
-        
-        ctx.fillStyle = rectColor;
-       
-        ctx.fillRect(x, moveY, width, height);
-        //ctx.fillRect(x, y, elementWidth, elementWidth);
-
-        while(moveY < y) {
-            moveY += dy;
-        }
-    requestAnimationFrame(moveElement);
+  requestAnimationFrame(animate);
 }
 
+animate(); */
+
+
+/* function moveElement() {
+        //console.log("########got to moveElement!########")
+
+        if (moveArray.length > 0){
+            //console.log("------------moveArray:", moveArray.slice())
+            console.log("got here1")
+            
+            let from = moveArray[moveIndex][0];
+            let to = moveArray[moveIndex][1];
+            console.log("element: ", from.id, to.id, from.y, to.y)
+            //console.log(from, to)
+            if(from.y < to.y){
+                //console.log(moveArray)
+                console.log(from.id, from.y)
+                ctx.clearRect(from.x, from.y, elementWidth + 4, elementWidth + 4);
+                from.y = Math.min(to.y, from.y + dy);
+                ctx.fillStyle = to.color;
+                ctx.fillRect(from.x, from.y, elementWidth, elementWidth);
+
+                //ctx.fillRect(x, y, elementWidth, elementWidth);
+            }
+            
+            if (from.y >= to.y) {
+                console.log(from.id, from.y, to.y)
+                console.log("moveArray length: ",moveArray.length)
+                console.log("From and To Match!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+                reRender(from.x, from.y, elementWidth, elementWidth, to.color)
+                const removed = moveArray.shift();
+                console.log("moveArray length: ",moveArray.length)
+                console.log("removed element: ", removed)
+
+            }
+        }
+            
+        
+    requestAnimationFrame(moveElement);
+        
+} */
+
+    function moveElement() {
+        //console.log("########got to moveElement!########")
+        moveArray.forEach((el) => {
+            
+            ctx.clearRect(el[0].x, el[0].y, elementWidth, elementWidth)
+            if(el[0].y < el[1].y) {
+                el[0].y = Math.min(el[1].y, el[0].y + dy);
+            }
+            ctx.fillStyle = el[1].color;
+            ctx.fillRect(el[0].x, el[0].y, elementWidth, elementWidth)
+            
+           
+        })
+        if (moveArray.length > 0) {
+            console.log(moveArray.slice())
+            if (moveArray[0][0].y >= moveArray[0][1].y) {
+                const removed = moveArray.shift();
+                console.log("removed id: ", removed)
+            } 
+        }
+            
+        
+    requestAnimationFrame(moveElement);
+        
+}
+moveElement()
 
  function reRender(x, y, width, height, rectColor) {
         ctx.clearRect(x - 2, y - 2, width + 4, height + 4);
@@ -197,7 +245,13 @@ function moveElement() {
     
 } 
 
+function removeElements(x, y, size) {
+    ctx.clearRect(x - 2, y - 2, size + 4, size + 4);
+}
+
 canvas.addEventListener("click", (e) => {
+                        console.log("moveArray: ", moveArray)
+
     const {offsetX: x, offsetY: y} = e;
     //console.log(`OffsetX: ${x}, OffsetY: ${y}`)
     grid.forEach((vLine, lineIndex) => {
@@ -218,13 +272,15 @@ canvas.addEventListener("click", (e) => {
                         orderArray(matchArray)
                         //console.log(matchArray);
                         fillBoard(); 
+
+                         
                         checkMatch();
 
-                        //removeEl(matchArray);
+                        //removeElements(matchArray);
 
                     } while (!validCheck)
                     console.log(grid)
-
+                    
                     setRemovedFalse();
                     matchArray = [];
                     fillArray = [];
@@ -264,7 +320,7 @@ function swapTargets(target1, target2) {
                     block.toggled = false;
                     //console.log("first block: " , block.color);
                     //console.log("first selection: " , selectedElement[0].color);
-
+                    
                     block.color = target2Color;
                     //console.log("first block: " , block.color);
 
@@ -449,16 +505,19 @@ function checkMatch() {
                                     if (!matchArray.some(el => el.id === prev.id)) {
                                         validCheck = false;
                                         grid[j - 1][i].removed = true;
+                                        removeElements(prev.x, prev.y, elementWidth)
                                         matchArray.push(prev)
                                     }
                                     if (!matchArray.some(el => el.id === curr.id)) {
                                         validCheck = false;
                                         grid[j][i].removed = true;
+                                        removeElements(curr.x, curr.y, elementWidth)
                                         matchArray.push(curr)
                                     }
                                     if (!matchArray.some(el => el.id === next.id)) {
                                         validCheck = false;
                                         grid[j + 1][i].removed = true;
+                                        removeElements(next.x, next.y, elementWidth)
                                         matchArray.push(next)
                                     }
                                         //reRender(grid[j][i].x, grid[j][i].y, 50, 50, newColor, true)
@@ -481,16 +540,19 @@ function checkMatch() {
                                     if (!matchArray.some(el => el.id === prev.id)) {
                                         validCheck = false;
                                         grid[j + 1][i].removed = true;
+                                        removeElements(prev.x, prev.y, elementWidth)
                                         matchArray.push(prev)
                                     }
                                     if (!matchArray.some(el => el.id === curr.id)) {
                                         validCheck = false;
                                         grid[j][i].removed = true;
+                                        removeElements(curr.x, curr.y, elementWidth)
                                         matchArray.push(curr)
                                     }
                                     if (!matchArray.some(el => el.id === next.id)) {
                                         validCheck = false;
                                         grid[j - 1][i].removed = true;
+                                        removeElements(next.x, next.y, elementWidth)
                                         matchArray.push(next)
                                     }
                                         //reRender(grid[j][i].x, grid[j][i].y, 50, 50, newColor, true)
@@ -512,16 +574,19 @@ function checkMatch() {
                                     if (!matchArray.some(el => el.id === prev.id)) {
                                         validCheck = false;
                                         grid[i][j - 1].removed = true;
+                                        removeElements(prev.x, prev.y, elementWidth)
                                         matchArray.push(prev)
                                     }
                                     if (!matchArray.some(el => el.id === curr.id)) {
                                         validCheck = false;
                                         grid[i][j].removed = true;
+                                        removeElements(curr.x, curr.y, elementWidth)
                                         matchArray.push(curr)
                                     }
                                     if (!matchArray.some(el => el.id === next.id)) {
                                         validCheck = false;
                                         grid[i][j + 1].removed = true;
+                                        removeElements(next.x, next.y, elementWidth)
                                         matchArray.push(next)
                                     }
                                         //reRender(grid[i][j].x, grid[i][j].y, 50, 50, newColor, true)
@@ -542,16 +607,19 @@ function checkMatch() {
                                     if (!matchArray.some(el => el.id === prev.id)) {
                                         validCheck = false;
                                         grid[i][j + 1].removed = true;
+                                        removeElements(prev.x, prev.y, elementWidth)
                                         matchArray.push(prev)
                                     }
                                     if (!matchArray.some(el => el.id === curr.id)) {
                                         validCheck = false;
                                         grid[i][j].removed = true;
+                                        removeElements(curr.x, curr.y, elementWidth)
                                         matchArray.push(curr)
                                     }
                                     if (!matchArray.some(el => el.id === next.id)) {
                                         validCheck = false;
                                         grid[i][j - 1].removed = true;
+                                        removeElements(next.x, next.y, elementWidth)
                                         matchArray.push(next)
                                     }
                                         //reRender(grid[i][j].x, grid[i][j].y, 50, 50, newColor, true)
@@ -577,45 +645,75 @@ function orderArray(array) {
     array.sort((a, b) => Number(b.id) - Number(a.id));
 }
 
+function removeElement(x, y) {
+        ctx.clearRect(x - 2, y - 2, elementWidth + 4, elementWidth + 4);
+}
+
 function fillBoard() {
     let curr = null;
     let next = null;
-    console.log("matchArray: ", matchArray);
+    let offsetMultiply = 0;
+    let columnCheck = [];
+    
+    console.log("matchArray: ", structuredClone(matchArray.slice()));
     matchArray.forEach((el) => {
         let column = el.id.slice(0, 1);
         let index = el.id.slice(1)
         //console.log(column)
         //console.log("this is index: ",index, "typeof index is: ", typeof index)
-        
+        columnCheck.push(structuredClone(column));
 
         for (let i = index; i >= 0 ; i--) {
+
             //console.log("loop i in matchArray: ", i, "block id is: ", grid[column][i].id)
 
             //console.log("Removed color:" ,grid[column][index].color)
             //console.log(grid[column][i].id, " is removed: ", grid[column][i].removed )
-            console.log("----Current id: ", grid[column][i].id, " ----------")
-            
-           debugger;
+            //console.log("----Current id: ", grid[column][i].id, " ----------")
+           //debugger;
             if (grid[column][i].removed === false) {
-                let moveY = 10;
                 grid[column][i].removed = true;
                 fillArray.push(grid[column][i])
                 console.log("Top color: ", grid[column][i].color, "Moved to: ", grid[column][index].id)
                 grid[column][index].color = grid[column][i].color;
                 grid[column][index].removed = false;
-                reRender(grid[column][i].x, grid[column][i].y, 50, 50, grid[column][i].color, true);
-                reRender(grid[column][index].x, grid[column][index].y, 50, 50, grid[column][i].color, true);
-                
+                moveArray.push([structuredClone(grid[column][i]), structuredClone(grid[column][index])]);
+                console.log("Pushed To moveArray: ", grid[column][i].y, grid[column][index].y)
+
+                //reRender(grid[column][i].x, grid[column][i].y, 50, 50, grid[column][i].color);
+                //reRender(grid[column][index].x, grid[column][index].y, 50, 50, grid[column][i].color);
+                removeElement(grid[column][i].x, grid[column][i].y)
+                removeElement(grid[column][index].x, grid[column][index].y) //removes match3 elements
+
                 //console.log("New color: ", grid[column][index].color)
                 break;
             }
             if(i === 0 || index === "0") {
+                
+                console.log("offsetMultiply: ", offsetMultiply," column/every: ", column, columnCheck.every((el) => el === column))
+                if (columnCheck.length === 1 ) {
+                    //offsetMultiply--;
+                }
+                else if(columnCheck.length > 1 && columnCheck.every((el) => el == column)) {
+                    offsetMultiply++;
+                } else if(!columnCheck.every((el) => el == column)){
+                    offsetMultiply = 0;
+                    columnCheck = [];
+                }
                 let newColor = randomC();
                 console.log("generated", newColor, " color to: ", grid[column][index].id )
                 grid[column][index].color = newColor;
                 grid[column][index].removed = false;
                 //grid[column][i].removed = false;
-                reRender(grid[column][index].x, grid[column][index].y, 50, 50, newColor, true);
+                const offsetEl = structuredClone(grid[column][i]);
+                offsetEl.y = -70 - (offsetMultiply * 70);//Controls the top line match
+                console.log(offsetEl.id, " is offset by: ", offsetEl.y, "first")
+
+                moveArray.push([offsetEl, structuredClone(grid[column][index])]);
+                console.log("Pushed To moveArray: ", offsetEl.y, grid[column][index].y)
+                removeElement(grid[column][index].x, grid[column][index].y) //removes top row when match3
+                
+                //reRender(grid[column][index].x, grid[column][index].y, 50, 50, newColor);
             }
             
             
@@ -625,11 +723,14 @@ function fillBoard() {
     })
     calcScore();
     matchArray = [];
-    orderArray(fillArray);
+    //orderArray(fillArray);
     console.log("fillArray: ", fillArray)
         fillArray.forEach((el) => {
+
             let column = Number(el.id.slice(0, 1));
             let index = Number(el.id.slice(1));
+            columnCheck.push(column);
+
             //grid[column][index].removed = false;
             for (let i = index; i >= 0 ; i--) {
             //console.log("Removed color:" ,grid[column][index].color)
@@ -637,33 +738,45 @@ function fillBoard() {
             console.log("----Current id: ", grid[column][i].id, " ----------")
             curr = grid[column][i];
             next = grid[column][i - 1] ? grid[column][i - 1] : null;
-            debugger;
 
-           /*  if (i = index - 1) {
-                console.log("Top color: ", next.color, "Moved to: ", grid[column][index].id)
-
-                 grid[column][index].color = next.color;
-                reRender(grid[column][i].x, grid[column][i].y, 50, 50, next.color, true);
-
-            } */
-
-            if(i === 0 || index === "0" || next === null) {
+            //debugger;
+            if(i === 0 || index === 0 || next === null) {
+                
+                if (columnCheck.length > 1 && columnCheck.every((el) => el == column)) {
+                    offsetMultiply++;
+                    
+                } else {
+                    offsetMultiply = 0;
+                    columnCheck = [];
+                }
                 let newColor = randomC();
                 console.log("generated", newColor, " color to: ", curr.id )
                 grid[column][i].color = newColor;
                 grid[column][i].removed = false;
+                const offsetEl = structuredClone(grid[column][i]);
+                offsetEl.y = -70 - (offsetMultiply * 70);
+                console.log("offsetMultiply: ", offsetMultiply)
+                console.log(offsetEl.id, " is offset by: ", offsetEl.y, "second")
                 //grid[column][i].removed = false;
-                reRender(curr.x, curr.y, 50, 50, newColor, true);
+                console.log("Pushed To moveArray: ",offsetEl.y , grid[column][i].y)
+                moveArray.push([offsetEl, structuredClone(grid[column][0])]);
+                
+                //reRender(curr.x, curr.y, 50, 50, newColor);
+                //removeElement(curr.x, curr.y)
+                
                 break;
             }
 
             if (next) {
-                //grid[column][i].removed = true;
+                grid[column][i].removed = true;
                 console.log("Top color: ", next.color, "Moved to: ", curr.id)
                 grid[column][i].color = next.color;
                 grid[column][i].removed = false;
-                reRender(grid[column][i].x, grid[column][i].y, 50, 50, next.color, true);
-                //reRender(grid[column][index].x, grid[column][index].y, 50, 50, grid[column][i].color, true);
+                moveArray.push([structuredClone(next), structuredClone(grid[column][i])]);
+                console.log("Pushed To moveArray: ", next.y, grid[column][index].y)
+
+                //reRender(grid[column][i].x, grid[column][i].y, 50, 50, next.color);
+                //removeElement(grid[column][i].x, grid[column][i].y)
                 
                 //console.log("New color: ", grid[column][index].color)
             }
@@ -673,7 +786,7 @@ function fillBoard() {
         fillArray = [];
 }
 
-function removeEl(array) {
+function removeElements(array) {
     if(matchArray.length > 0) {
     for (let i = 0; i < grid.length; i++) {
         for (let j = 0; j < grid.length; j++) {
@@ -681,7 +794,7 @@ function removeEl(array) {
                 if (grid[j][i].id === array[k]?.id) {
                     //console.log("grid id: ", grid[j][i].id, "array id: ", array[k]?.id)
                     //toggleSelected(grid[j][i].x, grid[j][i].y, 50, 50, "black", true)
-                    console.log("---------got to removeEl--------")
+                    console.log("---------got to removeElements--------")
                     //array?.splice(k, 1);
                     //grid[j][i].removed = false;
                     //reRender(grid[j][i].x, grid[j][i].y, 50, 50, "rgba(0, 0, 0, 0.0)", true)
@@ -706,18 +819,19 @@ function setRemovedFalse() {
 function gameLoop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     initGrid(gridSize)
-    
     do {
         validCheck = true;
         initialCheck()
         
     } while (!validCheck)
-
+    
+    
     
     
 }
-
+/* if(moveArray.length > 0) {
+        moveElement();
+                    }  */
 gameLoop();
-
 
 
